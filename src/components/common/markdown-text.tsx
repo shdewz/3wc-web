@@ -86,10 +86,7 @@ export const MarkdownText = ({
         ),
 
         a: ({ children, href }) => (
-          <Link
-            className="hover:underline break-words text-primary"
-            href={href}
-          >
+          <Link className="underline break-words text-primary-800" href={href}>
             {highlightChildren(children)}
           </Link>
         ),
