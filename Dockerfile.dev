@@ -8,7 +8,7 @@ WORKDIR /app
 ENV PNPM_HOME=/root/.local/share/pnpm \
     PNPM_STORE_DIR=/pnpm-store
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile --prefer-offline --reporter=silent
 
 COPY . .

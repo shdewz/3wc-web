@@ -8,7 +8,14 @@ services:
       - '5173:5173'
     volumes:
       - .:/app
+      - web-node-modules:/app/node_modules
+      - pnpm-store:/pnpm-store
     environment:
       NODE_ENV: development
+      PNPM_HOME: /root/.local/share/pnpm
+      PNPM_STORE_DIR: /pnpm-store
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+volumes:
+  pnpm-store:
+  web-node-modules:
