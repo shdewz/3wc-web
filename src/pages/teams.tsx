@@ -1,8 +1,9 @@
-import { Card, Tab, Tabs, Avatar, Alert, Link } from '@heroui/react';
+import { Card, Tab, Tabs, Avatar, Alert, Link, Switch } from '@heroui/react';
 import { title } from '@components/primitives';
 import { useCallback, useEffect, useState } from 'react';
 import { SortableTable, Column } from '@components/common/sortable-table';
 import { CountryDisplay } from '@components/common/country-display';
+import { useTournamentStatus } from '@context/tournament-status-context';
 
 type Registration = {
   user_id: number;
@@ -15,7 +16,9 @@ type Registration = {
 };
 
 export const TeamsPage = () => {
+  const { tournament } = useTournamentStatus();
   const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [showAllRegistrations, setShowAllRegistrations] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,9 +47,18 @@ export const TeamsPage = () => {
   ];
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchRegistrations = async () => {
+      setIsLoading(true);
+      setError(null);
+
       try {
-        const response = await fetch('/api/registrations?onlyValid=true');
+        const onlyValid = !showAllRegistrations;
+        const response = await fetch(
+          `/api/registrations?onlyValid=${onlyValid}${tournament ? `&slug=${encodeURIComponent(tournament.slug)}` : ''}`,
+          { signal: controller.signal }
+        );
 
         if (response.ok) {
           const data = await response.json();
@@ -55,13 +67,21 @@ export const TeamsPage = () => {
         } else {
           setError('Failed to fetch registrations');
         }
+      } catch {
+        if (!controller.signal.aborted) {
+          setError('Failed to fetch registrations');
+        }
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchRegistrations();
-  }, []);
+
+    return () => controller.abort();
+  }, [showAllRegistrations, tournament]);
 
   const tabContent = (title: string, content: React.ReactNode) => {
     return (
@@ -122,6 +142,13 @@ export const TeamsPage = () => {
               {tabContent(
                 'Individual registrations',
                 <>
+                  <Switch
+                    color="primary"
+                    isSelected={showAllRegistrations}
+                    onValueChange={setShowAllRegistrations}
+                  >
+                    Show registrations out of range
+                  </Switch>
                   {error && (
                     <Alert
                       color="danger"

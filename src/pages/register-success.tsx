@@ -3,9 +3,11 @@ import { title } from '@components/primitives';
 import { Link } from 'react-router-dom';
 import { UserCard } from '@components/common/user-card';
 import { useAuth } from '@context/auth-context';
+import { useTournamentStatus } from '@context/tournament-status-context';
 
 export const RegisterSuccessPage = () => {
   const { user } = useAuth();
+  const { tournament } = useTournamentStatus();
 
   return (
     <section className="flex flex-col items-left justify-center gap-4 pb-8 sm:py-8 w-2xl">
@@ -14,7 +16,11 @@ export const RegisterSuccessPage = () => {
         <span className={title({ color: 'green' })}>Complete</span>
 
         <Card className="p-4 mt-6 w-full gap-3">
-          <p>Your registration for 3WC 2026 has been recorded.</p>
+          <p>
+            Your registration for{' '}
+            {tournament?.shortName ?? tournament?.name ?? 'the tournament'} has
+            been recorded.
+          </p>
           <UserCard
             discord={{
               id: user?.discord_id ?? null,

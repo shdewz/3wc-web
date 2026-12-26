@@ -5,8 +5,15 @@ import { formatMonthDay } from '@utils/time';
 export type RegistrationWindowState = ReturnType<typeof useRegistrationWindow>;
 
 export const useRegistrationWindow = () => {
-  const { initializing, loading, error, serverNow, statuses, refresh } =
-    useTournamentStatus();
+  const {
+    initializing,
+    loading,
+    error,
+    serverNow,
+    tournament,
+    statuses,
+    refresh,
+  } = useTournamentStatus();
 
   const derived = useMemo(() => {
     const reg = statuses?.registration;
@@ -73,6 +80,7 @@ export const useRegistrationWindow = () => {
     loading,
     error,
     refresh,
+    tournament,
     ...derived,
   };
 };

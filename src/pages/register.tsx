@@ -7,9 +7,11 @@ import { ConfirmActionButton } from '@components/common/confirm-button';
 import { useAuth } from '@context/auth-context';
 import { DiscordLinkAction } from '@components/account/discord-unlink-action';
 import { useNavigate } from 'react-router-dom';
+import { useTournamentStatus } from '@context/tournament-status-context';
 
 export const RegisterPage = () => {
   const { user, refresh } = useAuth();
+  const { tournament } = useTournamentStatus();
   const navigate = useNavigate();
 
   const [wantsCaptain, setWantsCaptain] = useState(
@@ -26,7 +28,10 @@ export const RegisterPage = () => {
 
   const unregister = async () => {
     const csrf = Cookies.get('csrf_token') ?? '';
-    const resp = await fetch('/api/unregister', {
+    const slug = tournament
+      ? `?slug=${encodeURIComponent(tournament.slug)}`
+      : '';
+    const resp = await fetch(`/api/unregister${slug}`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -55,14 +60,16 @@ export const RegisterPage = () => {
         ) : (
           <>
             <span className={title()}>Register for </span>
-            <span className={title({ color: 'green' })}>3WC&nbsp;2026</span>
+            <span className={title({ color: 'green' })}>
+              {tournament?.shortName ?? tournament?.name ?? '3WC'}
+            </span>
           </>
         )}
 
         <Card className="p-3 mt-6 w-full flex flex-col gap-3 items-center">
           <form
             noValidate
-            action="/api/register"
+            action={`/api/register${tournament ? `?slug=${encodeURIComponent(tournament.slug)}` : ''}`}
             className="flex flex-col gap-3 w-full"
             method="post"
           >
@@ -145,7 +152,11 @@ export const RegisterPage = () => {
                 confirmText="Remove"
                 description={
                   <>
-                    This will remove your registration for 3WC 2026.
+                    This will remove your registration for{' '}
+                    {tournament?.shortName ??
+                      tournament?.name ??
+                      'the tournament'}
+                    .
                     <br />
                     <span className="text-sm text-default-500">
                       You can re-register later by re-opening the registration

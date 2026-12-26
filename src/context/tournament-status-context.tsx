@@ -12,6 +12,13 @@ type BracketStatus = StatusBase & { currentRound?: string; rounds: string[] };
 
 type StatusResponse = {
   serverNow: string;
+  tournament: {
+    slug: string;
+    name: string;
+    shortName: string;
+    forumThreadUrl: string | null;
+    spreadsheetUrl: string | null;
+  };
   statuses: { registration: RegistrationStatus; bracket: BracketStatus };
 };
 
@@ -20,6 +27,7 @@ type Ctx = {
   loading: boolean;
   error: string | null;
   serverNow: string | null;
+  tournament: StatusResponse['tournament'] | null;
   statuses: StatusResponse['statuses'] | null;
   refresh: () => Promise<void>;
 };
@@ -35,6 +43,9 @@ export function TournamentStatusProvider({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [serverNow, setServerNow] = useState<string | null>(null);
+  const [tournament, setTournament] = useState<
+    StatusResponse['tournament'] | null
+  >(null);
   const [statuses, setStatuses] = useState<StatusResponse['statuses'] | null>(
     null
   );
@@ -49,10 +60,12 @@ export function TournamentStatusProvider({
       const json: StatusResponse = await res.json();
 
       setServerNow(json.serverNow);
+      setTournament(json.tournament);
       setStatuses(json.statuses);
     } catch (e: any) {
       setError(e.message || 'Failed to load statuses');
       setServerNow(null);
+      setTournament(null);
       setStatuses(null);
     } finally {
       setLoading(false);
@@ -73,6 +86,7 @@ export function TournamentStatusProvider({
         loading,
         error,
         serverNow,
+        tournament,
         statuses,
         refresh: fetchStatuses,
       }}

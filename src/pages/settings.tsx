@@ -7,11 +7,13 @@ import { UserCard } from '@components/common/user-card';
 import { useCooldownTimer } from '@hooks/use-cooldown-timer';
 import { Link } from 'react-router-dom';
 import { DiscordLinkAction } from '@components/account/discord-unlink-action';
+import { useTournamentStatus } from '@context/tournament-status-context';
 
 import { formatClock } from '@/utils/time';
 
 export const SettingsPage = () => {
   const { user, refresh, login } = useAuth();
+  const { tournament } = useTournamentStatus();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { secondsLeft, start } = useCooldownTimer();
@@ -132,11 +134,17 @@ export const SettingsPage = () => {
             <div className="flex items-center gap-2">
               {user.registered ? (
                 <Chip color="success" variant="flat">
-                  Registered for 3WC 2026
+                  Registered for{' '}
+                  {tournament?.shortName ??
+                    tournament?.name ??
+                    'the tournament'}
                 </Chip>
               ) : (
                 <Chip color="warning" variant="flat">
-                  Not registered for 3WC 2026
+                  Not registered for{' '}
+                  {tournament?.shortName ??
+                    tournament?.name ??
+                    'the tournament'}
                 </Chip>
               )}
             </div>

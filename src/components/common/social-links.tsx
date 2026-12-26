@@ -9,15 +9,23 @@ import {
 } from '@components/icons';
 import clsx from 'clsx';
 import { siteConfig } from '@config/site';
+import { useTournamentStatus } from '@context/tournament-status-context';
+
+type SocialLinkKey =
+  | 'discord'
+  | 'forum_thread'
+  | 'spreadsheet'
+  | 'twitch'
+  | 'youtube';
 
 type SocialLinksProps = {
   className?: string;
   size?: 'sm' | 'md';
   gap?: number;
-  links?: Partial<typeof siteConfig.socials>;
+  links?: Partial<Record<SocialLinkKey, string>>;
 };
 
-const DEFAULT_ORDER: (keyof typeof siteConfig.socials)[] = [
+const DEFAULT_ORDER: SocialLinkKey[] = [
   'discord',
   'forum_thread',
   'spreadsheet',
@@ -25,7 +33,7 @@ const DEFAULT_ORDER: (keyof typeof siteConfig.socials)[] = [
   'youtube',
 ];
 
-const ICONS: Record<keyof typeof siteConfig.socials, React.ReactNode> = {
+const ICONS: Record<SocialLinkKey, React.ReactNode> = {
   discord: <DiscordIcon className="text-[18px]" />,
   twitch: <TwitchIcon className="text-[18px]" />,
   youtube: <YouTubeIcon className="text-[18px]" />,
@@ -33,7 +41,7 @@ const ICONS: Record<keyof typeof siteConfig.socials, React.ReactNode> = {
   spreadsheet: <SheetIcon className="text-[18px]" />,
 };
 
-const LABELS: Record<keyof typeof siteConfig.socials, string> = {
+const LABELS: Record<SocialLinkKey, string> = {
   discord: 'Discord',
   twitch: 'Twitch',
   youtube: 'YouTube',
@@ -45,11 +53,18 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   className,
   size = 'sm',
   gap = 2,
-  links = siteConfig.socials,
+  links,
 }) => {
-  const entries = DEFAULT_ORDER.map((k) => [k, links[k]] as const).filter(
-    ([, href]) => !!href
-  );
+  const { tournament } = useTournamentStatus();
+  const defaultLinks: Partial<Record<SocialLinkKey, string>> = {
+    ...siteConfig.socials,
+    forum_thread: tournament?.forumThreadUrl ?? undefined,
+    spreadsheet: tournament?.spreadsheetUrl ?? undefined,
+  };
+  const resolvedLinks = links ?? defaultLinks;
+  const entries = DEFAULT_ORDER.map(
+    (key) => [key, resolvedLinks[key]] as const
+  ).filter(([, href]) => !!href);
 
   if (!entries.length) return null;
 

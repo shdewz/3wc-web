@@ -4,6 +4,7 @@ import {
   Accordion,
   AccordionItem,
   Button,
+  Chip,
   Link,
   Tooltip,
 } from '@heroui/react';
@@ -16,37 +17,43 @@ import { splitMarkdown, MarkdownSection } from '@utils/split-markdown';
 import { parseFrontMatter } from '@utils/parse-front-matter';
 import { FullScreenLoader } from '@components/common/fullscreen-loader';
 
+const rulesDocuments = Object.entries(
+  import.meta.glob<string>('../content/rules/en-*.md', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  })
+)
+  .flatMap(([path, content]) => {
+    const match = path.match(/en-(\d{4})\.md$/);
+
+    return match ? [{ year: match[1], content }] : [];
+  })
+  .sort((a, b) => b.year.localeCompare(a.year));
+
 export const RulesPage = () => {
   const [sections, setSections] = useState<MarkdownSection[]>([]);
   const [meta, setMeta] = useState<Record<string, string>>();
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set(['1']));
   const [searchQuery, setSearchQuery] = useState('');
-
-  const lang = 'en';
-  const url = `/content/rules/${lang}.md`;
+  const [selectedYear, setSelectedYear] = useState(
+    rulesDocuments[0]?.year ?? ''
+  );
+  const selectedDocument = rulesDocuments.find(
+    (document) => document.year === selectedYear
+  );
   const debouncedQuery = useDebouncedValue(searchQuery, 20);
 
   useEffect(() => {
-    const controller = new AbortController();
+    if (!selectedDocument) return;
 
-    const loadMarkdown = async () => {
-      const res = await fetch(url, { signal: controller.signal });
+    const nextSections = splitMarkdown(selectedDocument.content, 2);
+    const allKeys = new Set(nextSections.map((_, index) => String(index)));
 
-      if (!res.ok) throw new Error(`Failed to load ${url} (${res.status})`);
-      const text = await res.text();
-
-      if (!text) throw new Error(`Failed to process markdown`);
-
-      const sections = splitMarkdown(text, 2);
-      const allKeys = new Set(sections.map((_, index) => String(index)));
-
-      setMeta(parseFrontMatter(text).meta);
-      setSelectedKeys(allKeys);
-      setSections(sections);
-    };
-
-    loadMarkdown();
-  }, [lang]);
+    setMeta(parseFrontMatter(selectedDocument.content).meta);
+    setSelectedKeys(allKeys);
+    setSections(nextSections);
+  }, [selectedDocument]);
 
   useEffect(() => {
     if (!debouncedQuery) {
@@ -107,18 +114,42 @@ export const RulesPage = () => {
       <div className="inline-block w-full text-left justify-center">
         <h1 className={title()}>Rules</h1>
 
-        {meta?.last_update && (
-          <p className="text-sm mt-1 text-default-500">
-            Last updated:{' '}
-            {new Date(meta.last_update).toLocaleDateString(undefined, {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </p>
-        )}
+        <div className="flex flex-col gap-1 justify-between sm:items-center w-full sm:gap-3 mt-3 sm:flex-row">
+          <div className="flex items-center gap-2">
+            <label className="flex w-fit items-center gap-2 text-sm">
+              <span>Selected version:</span>
+              <select
+                className="rounded-medium border border-default-200 bg-content1 px-3 py-2"
+                value={selectedYear}
+                onChange={(event) => setSelectedYear(event.target.value)}
+              >
+                {rulesDocuments.map((document) => (
+                  <option key={document.year} value={document.year}>
+                    {document.year}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {selectedYear !== rulesDocuments[0]?.year && (
+              <Chip color="warning" size="sm" variant="flat">
+                Outdated rules
+              </Chip>
+            )}
+          </div>
 
-        <Card className="p-3 mt-6 w-full flex flex-col gap-3 items-center">
+          {meta?.last_update && (
+            <p className="text-sm text-default-500">
+              Last updated:{' '}
+              {new Date(meta.last_update).toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </p>
+          )}
+        </div>
+
+        <Card className="p-3 mt-2 w-full flex flex-col gap-3 items-center">
           <div className="flex justify-between w-full gap-3">
             <SearchInput onChange={handleSearch} />
             <ToggleAllButton />
@@ -141,15 +172,26 @@ export const RulesPage = () => {
               </AccordionItem>
             ))}
           </Accordion>
-          <Link
-            isExternal
-            showAnchorIcon
-            className="w-fit text-default-600 text-xs"
-            href={`https://github.com/shdewz/3wc-web/tree/main/public${url}`}
-            size="sm"
-          >
-            View source
-          </Link>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link
+              isExternal
+              showAnchorIcon
+              className="w-fit text-default-600 text-xs"
+              href={`https://github.com/shdewz/3wc-web/blob/master/src/content/rules/en-${selectedYear}.md`}
+              size="sm"
+            >
+              View source
+            </Link>
+            <Link
+              isExternal
+              showAnchorIcon
+              className="w-fit text-default-600 text-xs"
+              href={`https://github.com/shdewz/3wc-web/commits/master/src/content/rules/en-${selectedYear}.md`}
+              size="sm"
+            >
+              View change history
+            </Link>
+          </div>
         </Card>
       </div>
     </section>
