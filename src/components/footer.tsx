@@ -28,7 +28,9 @@ export const Footer = () => {
         </Link>
       </div>
       <div className="flex items-center justify-center">
-        <span className="text-default-600">© 2026 shdewz</span>
+        <span className="text-default-600">
+          © 2026–{new Date().getFullYear()} shdewz
+        </span>
       </div>
     </footer>
   );
