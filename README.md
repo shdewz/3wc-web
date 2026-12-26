@@ -4,7 +4,7 @@ The website serving the 3 Digit World Cup.
 
 ## Prerequisites
 
-- **Node.js**: Version >=24.1.0
+- **Node.js**: Version >=22
 - **pnpm**: Latest stable version
 - **Docker**: Required for containerized development
 - **Git**: For cloning the repository
