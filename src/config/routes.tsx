@@ -4,6 +4,7 @@ import { RulesPage } from '@pages/rules';
 import { RegisterSuccessPage } from '@pages/register-success';
 import { SettingsPage } from '@pages/settings';
 import { TeamsPage } from '@pages/teams';
+import { AuthErrorPage } from '@pages/auth-error';
 
 interface RouteConfig {
   path: string;
@@ -49,5 +50,10 @@ export const routes: RouteConfig[] = [
     page: <RegisterSuccessPage />,
     title: 'Registration successful',
     requiresAuth: true,
+  },
+  {
+    path: '/auth/error',
+    page: <AuthErrorPage />,
+    title: 'osu! sign-in cancelled',
   },
 ];
