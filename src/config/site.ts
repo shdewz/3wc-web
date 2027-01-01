@@ -14,13 +14,13 @@ const navItems: NavItem[] = [
     href: '/rules',
   },
   {
+    label: 'Teams',
+    href: '/teams',
+  },
+  {
     label: 'Register',
     href: '/register',
     visibleWhen: (s) => s.open === true,
-  },
-  {
-    label: 'Teams',
-    href: '/teams',
   },
 ];
 
@@ -36,7 +36,7 @@ export const siteConfig = {
   navItems,
   navMenuItems,
   socials: {
-    discord: 'https://discord.gg/ZjPs7ya',
+    discord: 'https://discord.gg/SKRjknWZ4x',
     twitch: 'https://www.twitch.tv/3wc_osu',
     youtube: 'https://www.youtube.com/@3wc_osu',
   },
