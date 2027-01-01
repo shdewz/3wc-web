@@ -40,7 +40,7 @@ export const TeamsPage = () => {
     },
     {
       key: 'global_rank',
-      label: 'Global Rank',
+      label: 'Global rank',
       allowSorting: true,
       align: 'end',
     },
