@@ -17,6 +17,7 @@ export type Column<T> = {
   label: string;
   allowSorting?: boolean;
   align?: 'start' | 'center' | 'end';
+  className?: string;
 };
 
 type SortableTableProps<T extends Record<string, any>> = {
@@ -80,6 +81,8 @@ export const SortableTable = <T extends Record<string, any>>({
             key={String(column.key)}
             align={column.align ?? 'start'}
             allowsSorting={column.allowSorting ?? true}
+            aria-label={column.label}
+            className={column.className}
           >
             {column.label}
           </TableColumn>
@@ -95,7 +98,11 @@ export const SortableTable = <T extends Record<string, any>>({
         {(item) => (
           <TableRow key={getRowKey ? getRowKey(item, 0) : (item as any).id}>
             {(columnKey) => (
-              <TableCell>
+              <TableCell
+                className={
+                  columns.find((column) => column.key === columnKey)?.className
+                }
+              >
                 {renderCell(
                   item,
                   columnKey as Extract<keyof T, string | number>

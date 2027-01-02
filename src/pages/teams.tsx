@@ -3,6 +3,7 @@ import { title } from '@components/primitives';
 import { useCallback, useEffect, useState } from 'react';
 import { SortableTable, Column } from '@components/common/sortable-table';
 import { CountryDisplay } from '@components/common/country-display';
+import { Flag } from '@components/common/flag';
 import { useTournamentStatus } from '@context/tournament-status-context';
 
 type Registration = {
@@ -30,8 +31,9 @@ export const TeamsPage = () => {
     },
     {
       key: 'discord_username',
-      label: 'Discord username',
+      label: 'Discord',
       allowSorting: true,
+      className: 'hidden sm:table-cell',
     },
     {
       key: 'country_code',
@@ -40,7 +42,7 @@ export const TeamsPage = () => {
     },
     {
       key: 'global_rank',
-      label: 'Global rank',
+      label: 'Rank',
       allowSorting: true,
       align: 'end',
     },
@@ -85,8 +87,8 @@ export const TeamsPage = () => {
 
   const tabContent = (title: string, content: React.ReactNode) => {
     return (
-      <Card className="p-6 flex flex-col gap-3">
-        <h1 className="text-lg font-semibold">{title}</h1>
+      <Card className="p-3 sm:p-6 flex flex-col gap-3">
+        <h1 className="text-base sm:text-lg font-semibold">{title}</h1>
         {content}
       </Card>
     );
@@ -97,10 +99,11 @@ export const TeamsPage = () => {
       switch (columnKey) {
         case 'username':
           return (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0">
               <Avatar
                 isBordered
                 showFallback
+                className="m-0.5 h-5 w-5 shrink-0 sm:m-0 sm:h-8 sm:w-8"
                 color="default"
                 name={item.username ?? undefined}
                 size="sm"
@@ -108,7 +111,7 @@ export const TeamsPage = () => {
               />
               <Link
                 isExternal
-                className="text-foreground hover:underline whitespace-nowrap"
+                className="text-foreground hover:underline text-sm"
                 href={`https://osu.ppy.sh/users/${item.user_id}`}
               >
                 {value}
@@ -116,9 +119,18 @@ export const TeamsPage = () => {
             </div>
           );
         case 'discord_username':
-          return `@${value ?? 'N/A'}`;
+          return <span className="block">@{value ?? 'N/A'}</span>;
         case 'country_code':
-          return <CountryDisplay countryCode={value} />;
+          return (
+            <>
+              <span className="sm:hidden">
+                <Flag countryCode={value} size="1.1em" />
+              </span>
+              <span className="hidden sm:inline-flex">
+                <CountryDisplay countryCode={value} />
+              </span>
+            </>
+          );
         case 'global_rank':
           return `#${value.toLocaleString()}`;
         default:
@@ -145,6 +157,7 @@ export const TeamsPage = () => {
                   <Switch
                     color="primary"
                     isSelected={showAllRegistrations}
+                    size="sm"
                     onValueChange={setShowAllRegistrations}
                   >
                     Show registrations out of range
