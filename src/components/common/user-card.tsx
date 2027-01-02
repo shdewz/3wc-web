@@ -149,8 +149,7 @@ export const UserCard: React.FC<Props> = ({
               <p className="font-medium">What determines my country?</p>
               <p className="text-sm text-default-600 mt-1">
                 The flag on your osu! profile will be used to assign you to a
-                team. There will be no exceptions to this, excluding potential
-                country merges.
+                team. There will be no exceptions to this.
               </p>
             </div>
           </PopoverContent>
